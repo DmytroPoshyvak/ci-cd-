@@ -38,3 +38,8 @@ jobs:
        run: |
         cd ../
         flake8 . --show-source --statistics
+    
+     - name: complexity check
+       run: |
+        cd ../
+        flake8 . --statistics  --max-complexity=10 --exit-zero

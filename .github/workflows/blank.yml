@@ -12,6 +12,7 @@ jobs:
     steps:
       - name: Display trigger event
         run: echo "${{ github.event_name }}"
+        
       - name: Display GITHUB_ACTIONS variable
         run: echo "GITHUB_ACTIONS is ${{ env.GITHUB_ACTIONS }}"
 

@@ -1,7 +1,8 @@
-from flask import Flask, Response, send_file
-from flask_sqlalchemy import SQLAlchemy
 import os
 import time
+
+from flask import Flask, Response, send_file
+from flask_sqlalchemy import SQLAlchemy
 import requests
 
 start_time = time.time()
@@ -24,7 +25,7 @@ class Counter(db.Model):
     value = db.Column(db.Integer)
 
 
-# Initialize the databased
+# Initialize the database
 with app.app_context():
     db.create_all()
     counter = Counter.query.first()
@@ -48,7 +49,7 @@ def hello():
 <pre>      /""""""""""""""""\\___/ ===</pre>
 <pre> ~~~ (~~ ~~~~ ~~~ ~~~~ ~~ ~ /  ===-- ~~~</pre>
 <pre>      \\______ o          __/</pre>
-<pre>        \    \        __/</pre>
+<pre>        \\    \\        __/</pre>
 <pre>         \\____\\______/</pre>
     '''
 
@@ -67,22 +68,25 @@ def health_check():
 def readiness_check():
     if time.time() < start_time + start_period:
         return Response("Not Ready", status=503)
-    else:
-        return Response("Ready", status=200)
+    return Response("Ready", status=200)
 
 
 @app.route("/external-call")
 def external_call():
     external_url = os.getenv("EXTERNAL_ENDPOINT")
     if not external_url:
-        Response("EXTERNAL_ENDPOINT not defined", status=500)
+        return Response("EXTERNAL_ENDPOINT not defined", status=500)
     try:
         response = requests.get(external_url)
         return Response(
-            f"External call response: {response.text}", status=response.status_code
+            f"External call response: {response.text}",
+            status=response.status_code,
         )
     except Exception as e:
-        return Response(f"Error calling external endpoint: {str(e)}", status=500)
+        return Response(
+            f"Error calling external endpoint: {str(e)}",
+            status=500,
+        )
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ start_period = 10
 
 app = Flask(__name__)
 
-# Access the environment variable
+# Access the environment  variable
 app_env = os.environ.get("APP_ENV", "Development")
 connection_string = os.environ.get("DB_CONNECTION", "")
 

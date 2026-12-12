@@ -1,9 +1,9 @@
 import os
 import time
 
-from flask import Flask, Response, send_file
-from flask_sqlalchemy import SQLAlchemy
-import requests
+from flask import Flask, Response, send_file #type: ignore
+from flask_sqlalchemy import SQLAlchemy # type: ignore 
+import requests #type: ignore
 
 start_time = time.time()
 start_period = 10

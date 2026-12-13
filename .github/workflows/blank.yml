@@ -11,8 +11,10 @@ env:
   PYTHON_VERSION: "3.12"
 
 jobs:
-  python_ci:
+  python-ci:
     runs-on: ubuntu-latest 
+
+    if: ${{ github.ref_name == 'main' }}
 
     defaults:
       run:
@@ -48,3 +50,20 @@ jobs:
      - name: Pytest Test
        run: |
         pytest -v --cov-report=term-missing --cov=. --cov-report=json
+
+     - name: Upload Python Artifacts
+       uses: actions/upload-artifact@v4
+       with:
+        name: python-artifact
+        path: .
+  
+  build-image:
+    runs-on: ubuntu-latest 
+    needs: python-ci
+    if: ${{ github.ref_name == 'main' }}
+    steps:
+      - name: download artifact from GitHub
+        uses: actions/download-artifact@v4
+        with:
+          name: python-artifact
+          path: .

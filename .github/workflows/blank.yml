@@ -128,7 +128,7 @@ jobs:
           path: ./*.tgz
 
       - name: Set up Kubectl
-        uses: actions/setup-kubectl@v4
+        uses: azure/setup-kubectl@v4
 
       - uses: azure/login@v1
         with:

@@ -100,6 +100,8 @@ jobs:
 
     needs: python-ci
     
+    enviroment: development
+    
     steps:
       - name: Download On VM
         uses: actions/download-artifact@v4
@@ -124,3 +126,15 @@ jobs:
         with:
           name: helm-package
           path: ./*.tgz
+
+      - name: Set up Kubectl
+        uses: actions/setup-kubectl@v4
+
+      - uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - uses: azure/aks-set-context@v3
+        with:
+          resource-group: ${{ vars.AZURE_CLUSTER_NAME }}
+          cluster-name: ${{ vars.AZURE_RESOURCE_GROUP }}

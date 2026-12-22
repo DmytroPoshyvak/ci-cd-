@@ -100,7 +100,7 @@ jobs:
 
     needs: python-ci
     
-    enviroment: development
+    environment: development
     
     steps:
       - name: Download On VM

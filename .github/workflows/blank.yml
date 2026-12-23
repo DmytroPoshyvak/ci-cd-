@@ -93,68 +93,11 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-app:${{ github.sha }}
 
-  Helm-CI:
-    runs-on: ubuntu-latest
-
-    if: ${{ github.ref_name == 'main' }}
-
-    needs: python-ci
-    
-    environment: development
-    
-    steps:
-      - name: Download On VM
-        uses: actions/download-artifact@v4
-        with:
-          name: python-artifact
-          path: .
-      
-      - name: Dowload Helm as a program
-        uses: azure/setup-helm@v4.2.0
-
-      - name: Lint helm
-        run: helm lint ./kube2py/
-
-      - name: Template Helm
-        run: helm template kube2py ./kube2py/ -f ./kube2py/values.yaml
-
-      - name: Package Helm
-        run: helm package ./kube2py
-
-      - name: Upload Helm Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: helm-package
-          path: ./*.tgz
-
-      - name: download kubectl file to work with k8s's cluster
-        uses: azure/setup-kubectl@v4
-
-      - name: Login to Azure (to cluster)
-        uses: azure/login@v1
-        with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-      - name: Setting up resource group and cluster-name
-        uses: azure/aks-set-context@v3
-        with:
-          resource-group: ${{ vars.AZURE_RESOURCE_GROUP }}
-          cluster-name: ${{ vars.AZURE_CLUSTER_NAME }}
-
-      - name: Download artifact on VM - helm chart
-        uses: actions/download-artifact@v4
-        with:
-          name: helm-package
-          path: .
-
-      - name: Deploy Helm to Environment
-        run: |
-          helm upgrade --install --rollback-on-failure --timeout 10m --debug kube2py ./kube2py-*.tgz \
-            --set-string mysql.configs.MYSQL_ROOT_PASSWORD="${{ secrets.MYSQL_ROOT_PASSWORD }}" \
-            --set-string mysql.configs.MYSQL_USER="${{ secrets.MYSQL_USER }}" \
-            --set-string mysql.configs.MYSQL_PASSWORD="${{ secrets.MYSQL_PASSWORD }}" \
-            --set-string kube2py.secrets.password="${{ secrets.PASSWORD }}" \
-            --set-string kube2py.secrets.login="${{ secrets.LOGIN }}" \
-            --set-string kube2py.secrets.DB_CONNECTION="${{ secrets.DB_CONNECTION }}" \
-            --set-string global.environment="${{ vars.ENV_NAME }}" \
-            --set-string kube2py.image.version="${{ github.sha }}"
+  deploy-helm-dev:
+    name: Deploy Helm
+    uses: ./.github/workflows/reusable.yml
+    needs: [python-ci, build-image]
+    secrets: inherit
+    with:
+      environment: development
+      version: ${{ github.sha }}

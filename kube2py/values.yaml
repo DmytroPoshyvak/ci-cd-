@@ -10,6 +10,7 @@ mysql:
 
 kube2py:
   image:
+    name: kube2py
     repository: dmposhyvak/my-app
     version: placeholder
 
